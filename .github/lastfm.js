@@ -5,7 +5,8 @@ import fs from "fs";
 // Configuration
 const USERNAME = process.env.LASTFM_USERNAME;
 const API_KEY = process.env.LASTFM_API_KEY;
-const LIMIT = 1;
+const PREVIOUS = 2; // tracks shown after the latest one, so three in all
+const LIMIT = PREVIOUS + 1;
 const TIMEOUT = 10000; // 10 seconds
 const MAX_RETRIES = 3;
 const RETRY_DELAY = 1000; // 1 second, doubled each retry
@@ -97,13 +98,19 @@ try {
     throw new Error("Invalid track data: missing required fields");
   }
 
+  const shape = (t) => ({
+    track: t.name,
+    artist: t.artist["#text"] || t.artist,
+    album: t.album?.["#text"] || t.album || null,
+    url: t.url || null,
+    played_at: t.date ? Number(t.date.uts) : null,
+  });
+
+  // The latest track first, then the ones before it (a track that's playing now has no date, so it only ever leads)
   const output = {
-    track: track.name,
-    artist: track.artist["#text"] || track.artist,
-    album: track.album?.["#text"] || track.album || null,
-    url: track.url || null,
+    ...shape(track),
     now_playing: track["@attr"]?.nowplaying === "true",
-    played_at: track.date ? Number(track.date.uts) : null,
+    previous: tracks.slice(1, 1 + PREVIOUS).filter((t) => t.name && t.artist).map(shape),
     updated_at: new Date().toISOString(),
   };
 
@@ -125,7 +132,8 @@ try {
     previous.artist !== output.artist ||
     previous.album !== output.album ||
     previous.now_playing !== output.now_playing ||
-    previous.played_at !== output.played_at
+    previous.played_at !== output.played_at ||
+    JSON.stringify(previous.previous) !== JSON.stringify(output.previous)
   ) {
     fs.mkdirSync("_data/now", { recursive: true });
     fs.writeFileSync(filePath, JSON.stringify(output, null, 2) + "\n");

@@ -36,6 +36,14 @@ jobs:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
         run: node .github/lastfm.js
 
+      # The published sheet has ratings and notes, so its URL is a secret. Same fallback as above: no film card if it fails.
+      - name: Fetch latest film
+        continue-on-error: true
+        env:
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
+          FILM_CSV_URL: ${{ secrets.FILM_CSV_URL }}
+        run: node .github/film.js
+
       - run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production

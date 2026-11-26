@@ -5,7 +5,6 @@ nav_current: /now/
 last_modified_at: 2026-11-26T11:04:00
 description: What I'm working on, tinkering with and listening to at the moment, and the gear I'm doing it with.
 ---
-{% assign track = site.data.now.lastfm %}
 
 <div class="now-head">
   <header class="archive-head">
@@ -13,28 +12,52 @@ description: What I'm working on, tinkering with and listening to at the moment,
     <p class="archive-head__lede">What I'm working on, tinkering with and listening to at the moment, and the gear I'm doing it with. This is a <a href="https://nownownow.com">now page</a>.</p>
     <p class="meta">Last updated {{ page.last_modified_at | date: "%-d %B %Y" }} &middot; Oxfordshire, UK</p>
   </header>
-
-  {% if track.track %}
-  {% assign bars = "6,12,8,14,5,10,13,7,11,4,9,12,6,10,14,8,5,11,7,13,9,6,12,4" | split: "," %}
-  <a class="toast{% if track.now_playing %} toast--playing{% endif %}" href="{{ track.url }}">
-    <span class="toast__head">
-      <span class="toast__logo"><svg aria-hidden="true"><use href="#icon-music"/></svg></span>
-      <b>Last.fm</b>
-      <span>&middot; {% if track.now_playing %}Now playing{% else %}Last listened to{% endif %}</span>
-      {% unless track.now_playing %}<span class="toast__date">{{ track.played_at | date: "%-d %B" }}</span>{% endunless %}
-    </span>
-    <span class="toast__track">
-      <span class="toast__art"><svg aria-hidden="true"><use href="#icon-vinyl"/></svg></span>
-      <span class="toast__text">
-        <span class="toast__title">{{ track.track }}</span>
-        <span class="toast__artist">{{ track.artist }}</span>
-        <span class="toast__album">{{ track.album }}</span>
-      </span>
-    </span>
-    {% if track.now_playing %}<span class="toast__bars" aria-hidden="true">{% for h in bars %}<i style="height: {{ h }}px"></i>{% endfor %}</span>{% endif %}
-  </a>
-  {% endif %}
 </div>
+
+{% assign track = site.data.now.lastfm %}
+{% assign film = site.data.now.film %}
+{% assign playing = site.data.now.playing.title %}
+{% assign playing_since = site.data.now.playing.started %}
+{% if playing or film.size > 0 or track.track %}
+<section class="now-lately" aria-labelledby="lately-heading">
+  <h2 id="lately-heading">In rotation</h2>
+  <ul class="lately" role="list">
+    {% if playing %}
+    <li class="lately__card lately__card--games">
+      <span class="lately__eyebrow"><svg aria-hidden="true"><use href="#icon-gamepad"/></svg> Playing{% if playing_since %}<span class="lately__status">{{ playing_since | date: "%d %b" }}</span>{% endif %}</span>
+      <p class="lately__title">{{ playing }}</p>
+    </li>
+    {% endif %}
+    {% if film.size > 0 %}
+    <li class="lately__card lately__card--films">
+      <span class="lately__eyebrow"><svg aria-hidden="true"><use href="#icon-clapperboard"/></svg> Watching{% assign latest = film | first %}{% if latest.watched %}<time class="lately__status" datetime="{{ latest.watched }}">{{ latest.watched | date: "%-d %b" }}</time>{% endif %}</span>
+      <p class="lately__title">{% if latest.url %}<a href="{{ latest.url }}">{{ latest.title }}</a>{% else %}{{ latest.title }}{% endif %}{% if latest.year %} <span class="lately__year">({{ latest.year }})</span>{% endif %}</p>
+      {% if film.size > 1 %}
+      <ol class="lately__list" role="list">
+        {% for f in film offset: 1 %}
+        <li><span>{% if f.url %}<a href="{{ f.url }}">{{ f.title }}</a>{% else %}{{ f.title }}{% endif %}{% if f.year %} <span class="lately__year">({{ f.year }})</span>{% endif %}</span>{% if f.watched %}<time class="lately__date" datetime="{{ f.watched }}">{{ f.watched | date: "%-d %b" }}</time>{% endif %}</li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+    </li>
+    {% endif %}
+    {% if track.track %}
+    <li class="lately__card lately__card--music">
+      <span class="lately__eyebrow"><svg aria-hidden="true"><use href="#icon-music"/></svg> Listening<span class="lately__status">{% if track.now_playing %}Now playing{% else %}{{ track.played_at | date: "%-d %b" }}{% endif %}</span></span>
+      <p class="lately__title">{% if track.url %}<a href="{{ track.url }}">{{ track.track }}</a>{% else %}{{ track.track }}{% endif %}</p>
+      <p class="lately__sub">{{ track.artist }}{% if track.album %} &middot; {{ track.album }}{% endif %}</p>
+      {% if track.previous.size > 0 %}
+      <ol class="lately__list" role="list">
+        {% for t in track.previous %}
+        <li><span>{% if t.url %}<a href="{{ t.url }}">{{ t.track }}</a>{% else %}{{ t.track }}{% endif %} <span class="lately__year">{{ t.artist }}</span></span>{% if t.played_at %}<time class="lately__date" datetime="{{ t.played_at | date: '%Y-%m-%d' }}">{{ t.played_at | date: "%-d %b" }}</time>{% endif %}</li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+    </li>
+    {% endif %}
+  </ul>
+</section>
+{% endif %}
 
 <div class="split">
   <div class="split__main">
@@ -71,6 +94,7 @@ description: What I'm working on, tinkering with and listening to at the moment,
       <p>A post here most weeks, plus <a href="/lwal/">Links Worth a Look</a> every Monday, rounding up what I've shared on <a href="https://social.omgmog.net">social.omgmog.net</a>.</p>
       <p class="now-cta"><a class="btn btn--primary" href="/"><svg aria-hidden="true"><use href="#icon-compass"/></svg> Start reading</a></p>
     </section>
+
   </div>
 
   <aside class="split__aside">
