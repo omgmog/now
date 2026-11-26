@@ -14,7 +14,7 @@ description: What I'm currently up to — projects I'm working on, music I'm lis
     <p class="meta">Last updated {{ page.last_modified_at | date: "%-d %B %Y" }} &middot; Oxfordshire, UK</p>
   </header>
 
-  {% if track %}
+  {% if track.track %}
   {% assign bars = "6,12,8,14,5,10,13,7,11,4,9,12,6,10,14,8,5,11,7,13,9,6,12,4" | split: "," %}
   <a class="toast{% if track.now_playing %} toast--playing{% endif %}" href="{{ track.url }}">
     <span class="toast__head">
