@@ -1,0 +1,53 @@
+name: Deploy /now to Pages
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    - cron: "5 * * * *" # hourly, to refresh the Last.fm track
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+
+      # Nothing is committed: the track is written into the build only. If Last.fm is down
+      # the committed _data/now/lastfm.json is used instead.
+      - name: Fetch Last.fm data
+        continue-on-error: true
+        env:
+          LASTFM_USERNAME: moglenstar
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+        run: node .github/lastfm.js
+
+      - run: bundle exec jekyll build
+        env:
+          JEKYLL_ENV: production
+
+      - uses: actions/upload-pages-artifact@v5
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

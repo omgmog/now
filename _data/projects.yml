@@ -1,0 +1,7 @@
+- title: Carbs calculator
+  link: https://carbs.omgmog.net
+  summary: "A React PWA for working out insulin doses from carb intake and current blood glucose. It handles meal and correction boluses, insulin on board, and adjustments for high-fat meals and exercise. Everything stays on-device."
+- title: Airquotes The Podcast Airquotes
+  link: https://remotehack.space/live
+  summary: "I've edited this short podcast since 2021. It's recorded during each Remote Hack, and every episode is on Spotify."
+  button: { label: Remote Hack, url: "https://remotehack.space" }

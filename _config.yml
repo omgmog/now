@@ -1,0 +1,12 @@
+title: "Max Glenister"
+url: "https://blog.omgmog.net"
+baseurl: "/now"   # served from blog.omgmog.net/now/
+assets_url: "https://assets.omgmog.net"
+theme: omgmog-theme
+timezone: Europe/London
+exclude: ["_dev.yml", "Gemfile", "Gemfile.lock", "Dockerfile", "docker-compose.yml", "docker-entrypoint.sh", "README.md", "vendor", "node_modules"]
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: page

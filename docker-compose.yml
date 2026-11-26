@@ -1,0 +1,17 @@
+services:
+  jekyll:
+    build: .
+    ports:
+      - "4001:4000"   # 4000 is the blog's
+    volumes:
+      - .:/site
+      - ../assets/css:/site/assets/css:ro
+      - ../assets/fonts:/site/assets/fonts:ro
+      - ../assets/js:/site/assets/js:ro
+      - ../assets/images:/site/assets/images:ro
+      - bundle-cache:/usr/local/bundle
+    environment:
+      - JEKYLL_ENV=development
+    command: bash -c "bundle install --quiet && bundle exec jekyll serve --host 0.0.0.0 --port 4000 --watch --config _config.yml,_dev.yml"
+volumes:
+  bundle-cache:
