@@ -4,7 +4,7 @@ on:
   push:
     branches: ["main"]
   schedule:
-    - cron: "5 * * * *" # hourly, to refresh the Last.fm track
+    - cron: "5 * * * *" # hourly, to refresh the track
   workflow_dispatch:
 
 permissions:
@@ -27,14 +27,21 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: true
 
-      # Nothing is committed: the track is written into the build only. If Last.fm is down
+      # Nothing is committed: the track is written into the build only. If the service is down
       # the committed _data/now/lastfm.json is used instead.
-      - name: Fetch Last.fm data
+      - name: Fetch now playing
         continue-on-error: true
-        env:
-          LASTFM_USERNAME: moglenstar
-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-        run: node .github/lastfm.js
+        run: |
+          code=$(curl -sS --max-time 20 --retry 2 --retry-delay 3 \
+            -A "omgmog-now-build/1.0 (+https://omgmog.net)" \
+            -o /tmp/recent.json -w '%{http_code}' \
+            https://np.omgmog.net/recent.json)
+          echo "HTTP $code"
+          if [ "$code" != "200" ]; then
+            head -c 600 /tmp/recent.json; echo
+            exit 1
+          fi
+          mv /tmp/recent.json _data/now/lastfm.json
 
       # The published sheet has ratings and notes, so its URL is a secret. Same fallback as above: no film card if it fails.
       - name: Fetch latest film
