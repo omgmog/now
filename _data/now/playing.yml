@@ -1,3 +1,10 @@
-# What I'm playing now. Leave empty to hide it.
-title: "The Legend of Zelda: The Ocarina of Time Remake"
-started: 2026-11-07   # shown as "07 Nov"
+# What I'm playing now. Leave empty to hide it. `started` and `platform` are optional.
+- title: "The Legend of Zelda: Ocarina of Time (via nxnative)"
+  platform: PC
+  started: 2026-11-07
+- title: "The Legend of Zelda: Breath of the Wild (Switch 2 Edition)"
+  platform: Switch 2
+  started: 2026-11-29
+- title: "Mario Kart World"
+  platform: Switch 2
+  started: 2026-11-29

@@ -16,16 +16,19 @@ description: What I'm working on, tinkering with, playing, watching and listenin
 
 {% assign track = site.data.now.lastfm %}
 {% assign film = site.data.now.film %}
-{% assign playing = site.data.now.playing.title %}
-{% assign playing_since = site.data.now.playing.started %}
-{% if playing or film.size > 0 or track.track %}
+{% assign playing = site.data.now.playing %}
+{% if playing.size > 0 or film.size > 0 or track.track %}
 <section class="now-lately" aria-labelledby="lately-heading">
   <h2 id="lately-heading">In rotation</h2>
   <ul class="lately" role="list">
-    {% if playing %}
+    {% if playing.size > 0 %}
     <li class="lately__card lately__card--games">
-      <span class="lately__eyebrow"><svg aria-hidden="true"><use href="#icon-gamepad"/></svg> Playing{% if playing_since %}<span class="lately__status">{{ playing_since | date: "%d %b" }}</span>{% endif %}</span>
-      <p class="lately__title">{{ playing }}</p>
+      <span class="lately__eyebrow"><svg aria-hidden="true"><use href="#icon-gamepad"/></svg> Playing</span>
+      <ul class="lately__list" role="list">
+        {% for g in playing %}
+        <li><span>{{ g.title }}{% if g.platform %} <span class="chip chip--{{ g.platform | slugify }}">{{ g.platform }}</span>{% endif %}</span>{% if g.started %}<time class="lately__date" datetime="{{ g.started }}">{{ g.started | date: "%-d %b" }}</time>{% endif %}</li>
+        {% endfor %}
+      </ul>
     </li>
     {% endif %}
     {% if film.size > 0 %}
