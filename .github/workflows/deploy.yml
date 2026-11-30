@@ -28,7 +28,7 @@ jobs:
           bundler-cache: true
 
       # Nothing is committed: the track is written into the build only. If the service is down
-      # the committed _data/now/lastfm.json is used instead.
+      # the committed _data/now/songs.json is used instead.
       - name: Fetch now playing
         continue-on-error: true
         run: |
@@ -41,7 +41,7 @@ jobs:
             head -c 600 /tmp/recent.json; echo
             exit 1
           fi
-          mv /tmp/recent.json _data/now/lastfm.json
+          mv /tmp/recent.json _data/now/songs.json
 
       # The published sheet has ratings and notes, so its URL is a secret. Same fallback as above: no film card if it fails.
       - name: Fetch latest film

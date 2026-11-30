@@ -1,8 +1,8 @@
 # now
 
-[https://blog.omgmog.net/now](https://blog.omgmog.net/now), built with [omgmog-theme-jekyll](https://github.com/omgmog/omgmog-theme-jekyll) and deployed on its own so the hourly Last.fm refresh doesn't rebuild the blog.
+[https://blog.omgmog.net/now](https://blog.omgmog.net/now), built with [omgmog-theme-jekyll](https://github.com/omgmog/omgmog-theme-jekyll) and deployed on its own so the hourly track refresh doesn't rebuild the blog.
 
-The deploy workflow runs on push and hourly. It fetches the latest track at build time, and drops the track card if Last.fm is down. `_data/now/lastfm.json` is an empty stub, so locally the card only shows after running `node .github/lastfm.js`. Needs a `LASTFM_API_KEY` repo secret.
+The deploy workflow runs on push and hourly. It fetches the latest track at build time from [now-playing](https://github.com/omgmog/now-playing), a small service on my VPS that polls Spotify, at `https://np.omgmog.net/recent.json`. It sends a custom user agent so Cloudflare lets the runner through, and if the fetch fails the card is dropped. `_data/now/songs.json` is an empty stub, so locally the card only shows after fetching it by hand: `curl -fsS https://np.omgmog.net/recent.json -o _data/now/songs.json`. No secrets needed.
 
 Local: `docker compose up`, then http://localhost:4001/now/
 
