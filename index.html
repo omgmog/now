@@ -26,7 +26,7 @@ description: What I'm working on, tinkering with, playing, watching and listenin
       <span class="lately__eyebrow"><svg aria-hidden="true"><use href="#icon-gamepad"/></svg> Playing</span>
       <ul class="lately__list" role="list">
         {% for g in playing %}
-        <li><span>{{ g.title }}{% if g.platform %} <span class="chip chip--{{ g.platform | slugify }}">{{ g.platform }}</span>{% endif %}</span>{% if g.started %}<time class="lately__date" datetime="{{ g.started }}">{{ g.started | date: "%-d %b" }}</time>{% endif %}</li>
+        <li><span>{{ g.title }}{% if g.platform %} <span class="platform-tag">{{ g.platform }}</span>{% endif %}</span>{% if g.started %}<time class="lately__date" datetime="{{ g.started }}">{{ g.started | date: "%-d %b" }}</time>{% endif %}</li>
         {% endfor %}
       </ul>
     </li>
